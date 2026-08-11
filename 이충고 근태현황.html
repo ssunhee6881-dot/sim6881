@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026년 8월 행정실 직원 근태 현황표</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        /* 편집 가능한 영역 호버 및 포커스 스타일 */
+        [contenteditable="true"] {
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+        [contenteditable="true"]:hover {
+            background-color: #e2e8f0; /* tailwind slate-200 */
+            cursor: text;
+            box-shadow: inset 0 0 0 1px #cbd5e1;
+        }
+        [contenteditable="true"]:focus {
+            background-color: #ffffff;
+            outline: 2px solid #3b82f6; /* tailwind blue-500 */
+            outline-offset: -2px;
+            box-shadow: none;
+        }
+
+        /* 프린트 전용 스타일 */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page { size: landscape; margin: 10mm; }
+            body {
+                background-color: white;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            table {
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 8px !important;
+                color: #000 !important;
+            }
+            th {
+                background-color: #f3f4f6 !important; /* light gray for print */
+                -webkit-print-color-adjust: exact;
+            }
+            [contenteditable="true"]:hover {
+                background-color: transparent;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-10 print-container">
+        
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 border-b pb-6">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-800 text-center md:text-left">
+                    2026년 8월 행정실 직원 근태 현황표
+                </h1>
+                <p class="text-slate-500 text-sm mt-2 text-center md:text-left no-print">
+                    * 셀을 클릭하여 내용을 직접 수정할 수 있습니다. 내용은 브라우저에 자동 저장됩니다.
+                </p>
+            </div>
+            
+            <!-- Action Buttons (Hidden on Print) -->
+            <div class="flex gap-2 no-print">
+                <button id="add-row-btn" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-md transition-colors shadow-sm flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    직원 추가
+                </button>
+                <button id="print-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    인쇄 / PDF
+                </button>
+                <button id="reset-btn" class="px-4 py-2 bg-rose-100 hover:bg-rose-200 text-rose-700 text-sm font-medium rounded-md transition-colors shadow-sm">
+                    초기화
+                </button>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full min-w-[1200px] text-sm text-center">
+                <thead class="bg-slate-700 text-white font-medium text-xs">
+                    <tr id="table-header-row">
+                        <th class="py-3 px-2 w-10 border-r border-slate-600">연번</th>
+                        <th class="py-3 px-2 w-20 border-r border-slate-600">성명</th>
+                        <!-- 날짜 헤더가 JavaScript에 의해 여기에 동적으로 삽입됩니다 -->
+                        <th class="py-3 px-2 w-32 border-r border-slate-600">비고</th>
+                        <th class="py-3 px-2 w-12 no-print">삭제</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body" class="bg-white divide-y divide-slate-200 text-xs">
+                    <!-- Data will be populated here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-6 text-right text-xs text-slate-400 no-print">
+            데이터는 사용자의 현재 기기(브라우저)에만 안전하게 저장됩니다.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('table-body');
+            const addRowBtn = document.getElementById('add-row-btn');
+            const printBtn = document.getElementById('print-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const headerRow = document.getElementById('table-header-row');
+
+            // 2026년 8월 날짜 정보 설정
+            const daysInMonth = 31;
+            const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+            const startDay = new Date(2026, 7, 1).getDay(); // 2026년 8월 1일은 토요일(6)
+
+            // 테이블 헤더에 1~31일 날짜 동적 추가
+            const bigoTh = headerRow.querySelector('th:nth-last-child(2)');
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayOfWeek = (startDay + i - 1) % 7;
+                const th = document.createElement('th');
+                
+                // 주말 색상 표시 (일요일: 빨간색, 토요일: 파란색)
+                let textColor = 'text-white';
+                if (dayOfWeek === 0) textColor = 'text-rose-300';
+                if (dayOfWeek === 6) textColor = 'text-blue-300';
+                
+                th.className = `py-2 px-1 border-r border-slate-600 font-medium ${textColor} min-w-[32px]`;
+                th.innerHTML = `${i}<br><span class="text-[10px] opacity-80 font-normal">(${dayNames[dayOfWeek]})</span>`;
+                headerRow.insertBefore(th, bigoTh);
+            }
+
+            // 기본 초기 데이터 (일자별 구조로 변경)
+            const defaultData = [
+                { id: 1, name: "직원 1", days: { "5": "연가" }, remarks: "" },
+                { id: 2, name: "직원 2", days: { "12": "재택" }, remarks: "" },
+                { id: 3, name: "직원 3", days: { "16": "연가", "17": "연가", "18": "연가" }, remarks: "여름휴가" },
+                { id: 4, name: "직원 4", days: { "20": "병가" }, remarks: "" },
+                { id: 5, name: "직원 5", days: { "25": "출장" }, remarks: "교육청 방문" },
+                { id: 6, name: "직원 6", days: { "28": "연가" }, remarks: "" }
+            ];
+
+            // 데이터 구조가 변경되었으므로 새로운 키(v2)를 사용하여 불러옵니다.
+            let attendanceData = JSON.parse(localStorage.getItem('attendanceData_2026_08_v2')) || JSON.parse(JSON.stringify(defaultData));
+
+            // 상태에 따른 셀 색상 및 스타일 반환 함수
+            function getStatusClass(value, dayOfWeek) {
+                const baseClass = "py-2 px-1 border-r border-slate-200 cursor-text tracking-tighter transition-colors";
+                
+                if (value.includes('연가')) return `${baseClass} bg-blue-100 text-blue-800 font-bold`;
+                if (value.includes('병가')) return `${baseClass} bg-yellow-100 text-yellow-800 font-bold`;
+                if (value.includes('재택')) return `${baseClass} bg-emerald-100 text-emerald-800 font-bold`;
+                if (value.includes('출장')) return `${baseClass} bg-purple-100 text-purple-800 font-bold`;
+                
+                let defaultBg = "text-slate-700 font-medium";
+                if (dayOfWeek === 0) defaultBg = "bg-rose-50/40 text-slate-700 font-medium";
+                else if (dayOfWeek === 6) defaultBg = "bg-blue-50/40 text-slate-700 font-medium";
+                
+                return `${baseClass} ${defaultBg}`;
+            }
+
+            function renderTable() {
+                tableBody.innerHTML = '';
+                attendanceData.forEach((row, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = index % 2 === 0 ? "bg-white hover:bg-slate-50 transition-colors" : "bg-slate-50 hover:bg-slate-100 transition-colors";
+                    
+                    let html = `
+                        <td class="py-2 px-2 border-r border-slate-200 font-medium text-slate-500">${index + 1}</td>
+                        <td class="py-2 px-2 border-r border-slate-200 font-bold text-slate-700 whitespace-nowrap" contenteditable="true" data-field="name" data-index="${index}">${row.name}</td>
+                    `;
+                    
+                    // 1일부터 31일까지의 입력 셀 생성
+                    for (let i = 1; i <= daysInMonth; i++) {
+                        const dayOfWeek = (startDay + i - 1) % 7;
+                        const cellValue = (row.days && row.days[i]) ? row.days[i] : "";
+                        const statusClass = getStatusClass(cellValue, dayOfWeek);
+                        
+                        html += `<td class="${statusClass}" contenteditable="true" data-field="day" data-day="${i}" data-index="${index}">${cellValue}</td>`;
+                    }
+                    
+                    html += `
+                        <td class="py-2 px-2 border-r border-slate-200 text-slate-600 text-left" contenteditable="true" data-field="remarks" data-index="${index}">${row.remarks || ""}</td>
+                        <td class="py-2 px-2 no-print border-l border-slate-200">
+                            <button class="delete-btn text-rose-400 hover:text-rose-600 p-1 rounded transition-colors" data-index="${index}" title="삭제">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </td>
+                    `;
+                    tr.innerHTML = html;
+                    tableBody.appendChild(tr);
+                });
+
+                attachEventListeners();
+            }
+
+            // 데이터 저장 함수
+            function saveData() {
+                localStorage.setItem('attendanceData_2026_08_v2', JSON.stringify(attendanceData));
+            }
+
+            function attachEventListeners() {
+                // 편집 가능한 셀 이벤트
+                const editableCells = document.querySelectorAll('[contenteditable="true"]');
+                editableCells.forEach(cell => {
+                    cell.addEventListener('blur', (e) => {
+                        const index = e.target.getAttribute('data-index');
+                        const field = e.target.getAttribute('data-field');
+                        const value = e.target.innerText.trim();
+                        
+                        if (field === 'day') {
+                            const day = e.target.getAttribute('data-day');
+                            if (!attendanceData[index].days) attendanceData[index].days = {};
+                            
+                            if (attendanceData[index].days[day] !== value) {
+                                attendanceData[index].days[day] = value;
+                                saveData();
+                                
+                                // 입력값에 따라 즉시 셀 색상 업데이트
+                                const dayOfWeek = (startDay + parseInt(day) - 1) % 7;
+                                e.target.className = getStatusClass(value, dayOfWeek);
+                            }
+                        } else {
+                            if (attendanceData[index][field] !== value) {
+                                attendanceData[index][field] = value;
+                                saveData();
+                            }
+                        }
+                    });
+                    
+                    // 엔터키 입력 시 줄바꿈 방지 및 포커스 해제
+                    cell.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.target.blur();
+                        }
+                    });
+                });
+
+                // 삭제 버튼 이벤트
+                const deleteBtns = document.querySelectorAll('.delete-btn');
+                deleteBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = e.currentTarget.getAttribute('data-index');
+                        if(confirm('이 직원의 데이터를 삭제하시겠습니까?')) {
+                            attendanceData.splice(index, 1);
+                            saveData();
+                            renderTable();
+                        }
+                    });
+                });
+            }
+
+            // 행 추가 버튼 이벤트
+            addRowBtn.addEventListener('click', () => {
+                const newId = attendanceData.length > 0 ? Math.max(...attendanceData.map(d => d.id)) + 1 : 1;
+                attendanceData.push({
+                    id: newId,
+                    name: `직원 ${attendanceData.length + 1}`,
+                    days: {},
+                    remarks: ""
+                });
+                saveData();
+                renderTable();
+                
+                // 새로 추가된 행의 이름 셀에 포커스 이동
+                setTimeout(() => {
+                    const cells = document.querySelectorAll(`[data-index="${attendanceData.length - 1}"][data-field="name"]`);
+                    if(cells.length > 0) {
+                        cells[0].focus();
+                        document.execCommand('selectAll', false, null);
+                    }
+                }, 50);
+            });
+
+            // 인쇄 버튼 이벤트
+            printBtn.addEventListener('click', () => {
+                window.print();
+            });
+
+            // 초기화 버튼 이벤트
+            resetBtn.addEventListener('click', () => {
+                if(confirm('모든 데이터를 초기 기본값으로 되돌리시겠습니까? 작성하신 데이터가 모두 삭제됩니다.')) {
+                    attendanceData = JSON.parse(JSON.stringify(defaultData));
+                    saveData();
+                    renderTable();
+                }
+            });
+
+            // 초기 렌더링 실행
+            renderTable();
+        });
+    </script>
+</body>
+</html>
